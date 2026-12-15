@@ -1,0 +1,81 @@
+﻿@model ASPCoreFirstApp.ViewModels.MovieIndexViewModel
+
+@{
+    ViewData["Title"] = "Films";
+    var nextIdSort = Model.SortOrder == "id_asc" ? "id_desc" : "id_asc";
+    var nextNameSort = Model.SortOrder == "name_asc" ? "name_desc" : "name_asc";
+    var nextGenreSort = Model.SortOrder == "genre_asc" ? "genre_desc" : "genre_asc";
+    string SortState(string column) => Model.SortOrder == column + "_asc" ? "ascending"
+        : Model.SortOrder == column + "_desc" ? "descending" : "none";
+}
+
+<h2>Liste des Films</h2>
+
+<p><a asp-action="Create" class="btn btn-primary">Ajouter un film</a></p>
+
+<table class="films-table">
+    <thead>
+        <tr>
+            <th scope="col" aria-sort="@SortState("id")">
+                <a asp-action="Index" asp-route-sortOrder="@nextIdSort" asp-route-pageSize="@Model.PageSize">ID</a>
+            </th>
+            <th scope="col" aria-sort="@SortState("name")">
+                <a asp-action="Index" asp-route-sortOrder="@nextNameSort" asp-route-pageSize="@Model.PageSize">Nom</a>
+            </th>
+            <th scope="col" aria-sort="@SortState("genre")">
+                <a asp-action="Index" asp-route-sortOrder="@nextGenreSort" asp-route-pageSize="@Model.PageSize">Genre</a>
+            </th>
+            <th scope="col">Image</th>
+            <th scope="col">Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @if (Model.Movies.Count == 0)
+        {
+            <tr><td colspan="5">Le catalogue est vide.</td></tr>
+        }
+        @foreach (var film in Model.Movies)
+        {
+            <tr>
+                <td>@film.Id</td>
+
+                <td>
+                    <a asp-controller="Movie"
+                       asp-action="Details"
+                       asp-route-id="@film.Id">
+                        @film.Name
+                    </a>
+                </td>
+
+                <td>@film.Genre?.Name</td>
+                <td>
+                    <div class="film-image">
+                        Image
+                    </div>
+                </td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@film.Id">Modifier</a>
+                    @if (film.IsAvailable)
+                    {
+                        <a asp-action="Delete" asp-route-id="@film.Id" class="ms-2">Supprimer</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<nav aria-label="Pagination des films" class="d-flex align-items-center gap-3 mt-3">
+    @if (Model.Page > 1)
+    {
+        <a asp-action="Index" asp-route-sortOrder="@Model.SortOrder" asp-route-page="@(Model.Page - 1)"
+           asp-route-pageSize="@Model.PageSize">Précédent</a>
+    }
+    <span>Page @Model.Page / @Model.TotalPages</span>
+    @if (Model.Page < Model.TotalPages)
+    {
+        <a asp-action="Index" asp-route-sortOrder="@Model.SortOrder" asp-route-page="@(Model.Page + 1)"
+           asp-route-pageSize="@Model.PageSize">Suivant</a>
+    }
+</nav>

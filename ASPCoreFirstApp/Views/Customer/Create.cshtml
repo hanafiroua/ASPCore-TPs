@@ -1,0 +1,45 @@
+@model Customer
+
+@{
+    ViewData["Title"] = "Ajouter un client";
+}
+
+<h2>Ajouter un client</h2>
+
+@if (ViewBag.Errors is IReadOnlyList<string> errors)
+{
+    <div class="alert alert-danger" role="alert">
+        <ul class="mb-0">
+            @foreach (var error in errors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    </div>
+}
+
+<form asp-action="Create" method="post" class="col-md-6">
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="MembershipTypeId" class="form-label"></label>
+        <select asp-for="MembershipTypeId" asp-items="ViewBag.Memberships" class="form-select">
+            <option value="">Choisir un abonnement</option>
+        </select>
+        <span asp-validation-for="MembershipTypeId" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Ajouter</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

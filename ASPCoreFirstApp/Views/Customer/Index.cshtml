@@ -1,0 +1,44 @@
+@model ASPCoreFirstApp.ViewModels.CustomerIndexViewModel
+
+@{
+    ViewData["Title"] = "Clients";
+}
+
+<h2>Clients</h2>
+<p><a asp-action="Create" class="btn btn-primary">Ajouter un client</a></p>
+
+<p>
+    <a asp-action="Index" asp-route-mode="include" class="btn btn-sm @(Model.UseProjection ? "btn-outline-secondary" : "btn-secondary")">Include</a>
+    <a asp-action="Index" asp-route-mode="projection" class="btn btn-sm @(Model.UseProjection ? "btn-secondary" : "btn-outline-secondary")">Projection</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th scope="col">Nom</th>
+            <th scope="col">E-mail</th>
+            <th scope="col">Abonnement</th>
+            <th scope="col">Remise</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var customer in Model.Customers)
+        {
+            <tr>
+                <td>@customer.Name</td>
+                <td>@(customer.Email ?? "—")</td>
+                <td>@(customer.Membership ?? "—")</td>
+                <td>@(customer.DiscountPercent is int discount ? $"{discount} %" : "—")</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<details class="mb-3">
+    <summary>SQL généré par Include</summary>
+    <pre class="border rounded p-3 mt-2"><code>@Model.IncludeSql</code></pre>
+</details>
+<details>
+    <summary>SQL généré par la projection</summary>
+    <pre class="border rounded p-3 mt-2"><code>@Model.ProjectionSql</code></pre>
+</details>
