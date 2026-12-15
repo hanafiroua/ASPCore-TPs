@@ -1,5 +1,6 @@
 using ASPCoreFirstApp.Data;
 using ASPCoreFirstApp.Models;
+using ASPCoreFirstApp.Repositories;
 using ASPCoreFirstApp.Services;
 using Microsoft.EntityFrameworkCore;
 using MongoDB.Driver;
@@ -24,7 +25,17 @@ builder.Services.AddSingleton<IMongoCollection<MovieReview>>(_ =>
     var client = new MongoClient(connectionString);
     return client.GetDatabase(database).GetCollection<MovieReview>("Reviews");
 });
-builder.Services.AddScoped<RentalService>();
+builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+builder.Services.AddScoped<IGenericRepository<Customer>, RentalRepository<Customer>>();
+builder.Services.AddScoped<IGenericRepository<MembershipType>, RentalRepository<MembershipType>>();
+builder.Services.AddScoped<IGenericRepository<Rental>, RentalRepository<Rental>>();
+builder.Services.AddScoped<IMovieRepository, MovieRepository>();
+builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
+builder.Services.AddScoped<IMovieService, MovieService>();
+builder.Services.AddScoped<IRentalService, RentalService>();
+builder.Services.AddScoped<GenreService>();
+builder.Services.AddScoped<CustomerService>();
+builder.Services.AddScoped<ReviewService>();
 
 var app = builder.Build();
 

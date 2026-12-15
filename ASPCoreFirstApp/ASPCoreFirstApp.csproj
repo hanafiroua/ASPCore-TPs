@@ -22,6 +22,7 @@
 
   <ItemGroup>
     <Content Update="Data/Seed/genres.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <InternalsVisibleTo Include="TP4.Validation" />
   </ItemGroup>
 
 </Project>

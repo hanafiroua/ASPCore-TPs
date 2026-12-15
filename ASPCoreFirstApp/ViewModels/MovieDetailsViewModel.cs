@@ -10,5 +10,5 @@ public class MovieDetailsViewModel
     public List<MovieReview> Reviews { get; set; } = new List<MovieReview>();
     public MovieReviewInput Input { get; set; } = new MovieReviewInput();
     public bool ReviewsUnavailable { get; set; }
-    public double? AverageRating => Reviews.Average(review => review.Rating);
+    public double? AverageRating { get; set; }
 }

@@ -1,26 +1,13 @@
-using ASPCoreFirstApp.Data;
 using ASPCoreFirstApp.Models;
+using ASPCoreFirstApp.Services;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace ASPCoreFirstApp.Controllers;
 
-public class GenreController : Controller
+public class GenreController(GenreService genres) : Controller
 {
-    private readonly ApplicationDbContext _db;
-
-    public GenreController(ApplicationDbContext db)
-    {
-        _db = db;
-    }
-
     [HttpGet]
-    public async Task<IActionResult> Index()
-    {
-        var genres = await _db.Genres.AsNoTracking().OrderBy(genre => genre.Name)
-            .ToListAsync();
-        return View(genres);
-    }
+    public async Task<IActionResult> Index() => View(await genres.GetGenresAsync());
 
     [HttpGet]
     public IActionResult Create() => View();
@@ -29,14 +16,16 @@ public class GenreController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("Name")] Genre genre)
     {
-        if (!ModelState.IsValid)
+        if (ModelState.IsValid)
         {
-            return View(genre);
+            if (await genres.SaveAsync(genre) == CatalogWriteResult.Success)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
+            ModelState.AddModelError(nameof(Genre.Name), "Saisis le nom du genre.");
         }
 
-        genre.Name = genre.Name.Trim();
-        _db.Genres.Add(genre);
-        await _db.SaveChangesAsync();
-        return RedirectToAction(nameof(Index));
+        return View(genre);
     }
 }
