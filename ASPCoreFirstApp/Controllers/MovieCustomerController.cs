@@ -1,11 +1,13 @@
 using ASPCoreFirstApp.Models;
 using ASPCoreFirstApp.Services;
 using ASPCoreFirstApp.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ASPCoreFirstApp.Controllers;
 
 [Route("MovieCustomer")]
+[Authorize(Roles = AppRoles.Admin)]
 public class MovieCustomerController(CustomerService customers) : Controller
 {
     [HttpGet("")]

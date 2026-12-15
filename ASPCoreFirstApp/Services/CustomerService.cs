@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ASPCoreFirstApp.Services;
 
 public sealed class CustomerService(IGenericRepository<Customer> customers,
-    IGenericRepository<MembershipType> memberships, ILogger<CustomerService> logger)
+    IGenericRepository<MembershipType> memberships)
 {
     public async Task<CustomerIndexViewModel> GetIndexAsync(bool useProjection)
     {
@@ -46,19 +46,6 @@ public sealed class CustomerService(IGenericRepository<Customer> customers,
     public Task<List<MembershipType>> GetMembershipsAsync() => memberships.Query()
         .OrderBy(membership => membership.Id).ToListAsync();
 
-    public async Task<List<Customer>?> GetRentalCustomersAsync()
-    {
-        try
-        {
-            return await customers.Query().OrderBy(customer => customer.Name).ThenBy(customer => customer.Id).ToListAsync();
-        }
-        catch (Exception exception) when (DatabaseFailure.IsDatabaseFailure(exception))
-        {
-            logger.LogWarning(exception, "Impossible de charger les clients pour la location.");
-            return null;
-        }
-    }
-
     public async Task<bool> CreateAsync(Customer customer)
     {
         if (!await memberships.Query().AnyAsync(membership => membership.Id == customer.MembershipTypeId))
@@ -72,4 +59,22 @@ public sealed class CustomerService(IGenericRepository<Customer> customers,
         await customers.SaveChangesAsync();
         return true;
     }
+
+    internal async Task<int> CreateForAccountAsync(string userId, string email)
+    {
+        var customer = new Customer
+        {
+            Name = email.Length <= 100 ? email : email[..100],
+            Email = email,
+            MembershipTypeId = 1,
+            IdentityUserId = userId
+        };
+        await customers.AddAsync(customer);
+        await customers.SaveChangesAsync();
+        return customer.Id;
+    }
+
+    internal Task<int> RemoveForAccountAsync(string userId) => customers.Query()
+        .Where(customer => customer.IdentityUserId == userId && !customer.Rentals.Any())
+        .ExecuteDeleteAsync();
 }

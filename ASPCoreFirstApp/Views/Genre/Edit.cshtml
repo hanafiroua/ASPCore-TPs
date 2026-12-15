@@ -1,0 +1,19 @@
+@model ASPCoreFirstApp.Models.Genre
+@{
+    ViewData["Title"] = "Modifier un genre";
+}
+
+<h2>Modifier un genre</h2>
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="col-md-5">
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

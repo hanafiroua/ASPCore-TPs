@@ -1,15 +1,16 @@
 using ASPCoreFirstApp.Models;
 using ASPCoreFirstApp.Services;
 using ASPCoreFirstApp.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace ASPCoreFirstApp.Controllers;
 
 [Route("Movie")]
-public class MovieController(IMovieService movies, GenreService genres, ReviewService reviews,
-    CustomerService customers, IRentalService rentals) : Controller
+public class MovieController(IMovieService movies, GenreService genres, ReviewService reviews) : Controller
 {
+    [AllowAnonymous]
     [HttpGet("")]
     [HttpGet("Index")]
     public async Task<IActionResult> Index(string? sortOrder, string? keyword, Guid? genreId,
@@ -20,6 +21,7 @@ public class MovieController(IMovieService movies, GenreService genres, ReviewSe
     public IActionResult ByRelease(int year, int? month) =>
         Content(month.HasValue ? $"Année : {year}, Mois : {month}" : $"Année : {year}");
 
+    [AllowAnonymous]
     [HttpGet("Details/{id:int}")]
     public async Task<IActionResult> Details(int id)
     {
@@ -51,15 +53,7 @@ public class MovieController(IMovieService movies, GenreService genres, ReviewSe
         return View(nameof(Details), await LoadDetailsAsync(movie, input));
     }
 
-    [HttpPost("Rent/{id:int}")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Rent([FromRoute] int id, int customerId)
-    {
-        var error = await rentals.RentAsync(id, customerId);
-        TempData[error is null ? "RentalSuccess" : "RentalError"] = error ?? "Location enregistrée.";
-        return RedirectToAction(nameof(Details), new { id });
-    }
-
+    [Authorize(Roles = AppRoles.Admin)]
     [HttpGet("Create")]
     public async Task<IActionResult> Create()
     {
@@ -67,11 +61,13 @@ public class MovieController(IMovieService movies, GenreService genres, ReviewSe
         return View();
     }
 
+    [Authorize(Roles = AppRoles.Admin)]
     [HttpPost("Create")]
     [ValidateAntiForgeryToken]
     public Task<IActionResult> Create([Bind("Name,GenreId")] Movie movie) =>
         SaveAsync(nameof(Create), movie, null);
 
+    [Authorize(Roles = AppRoles.Admin)]
     [HttpGet("Edit/{id:int}")]
     public async Task<IActionResult> Edit(int id)
     {
@@ -85,11 +81,13 @@ public class MovieController(IMovieService movies, GenreService genres, ReviewSe
         return View(movie);
     }
 
+    [Authorize(Roles = AppRoles.Admin)]
     [HttpPost("Edit/{id:int}")]
     [ValidateAntiForgeryToken]
     public Task<IActionResult> Edit([FromRoute] int id, [Bind("Name,GenreId")] Movie input) =>
         SaveAsync(nameof(Edit), input, id);
 
+    [Authorize(Roles = AppRoles.Admin)]
     [HttpGet("Delete/{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {
@@ -102,6 +100,7 @@ public class MovieController(IMovieService movies, GenreService genres, ReviewSe
         return movie.IsAvailable ? View(movie) : Conflict("Un film indisponible ne peut pas être supprimé.");
     }
 
+    [Authorize(Roles = AppRoles.Admin)]
     [HttpPost("Delete/{id:int}")]
     [ActionName(nameof(Delete))]
     [ValidateAntiForgeryToken]
@@ -147,7 +146,7 @@ public class MovieController(IMovieService movies, GenreService genres, ReviewSe
     private async Task<MovieDetailsViewModel> LoadDetailsAsync(Movie movie, MovieReviewInput input)
     {
         var (list, average, unavailable) = await reviews.GetForMovieAsync(movie.Id);
-        var model = new MovieDetailsViewModel
+        return new MovieDetailsViewModel
         {
             Movie = movie,
             Input = input,
@@ -156,11 +155,5 @@ public class MovieController(IMovieService movies, GenreService genres, ReviewSe
             ReviewsUnavailable = unavailable
         };
 
-        if (movie.IsAvailable && await customers.GetRentalCustomersAsync() is { } rentalCustomers)
-        {
-            model.Customers = new SelectList(rentalCustomers, nameof(Customer.Id), nameof(Customer.Name)).ToList();
-        }
-
-        return model;
     }
 }

@@ -16,38 +16,20 @@
         <p><strong>Disponibilité :</strong> @(Model.Movie.IsAvailable ? "Disponible" : "Indisponible")</p>
     </div>
 
-    @if (TempData["RentalError"] is string error)
+    @if (User.Identity?.IsAuthenticated == true && Model.Movie.IsAvailable)
     {
-        <p class="alert alert-danger" role="alert">@error</p>
-    }
-    @if (TempData["RentalSuccess"] is string success)
-    {
-        <p class="alert alert-success" role="status">@success</p>
-    }
-
-    @if (Model.Movie.IsAvailable && Model.Customers is null)
-    {
-        <p class="alert alert-warning" role="alert">Le service de location est temporairement indisponible.</p>
-    }
-    else if (Model.Movie.IsAvailable && Model.Customers is { Count: 0 })
-    {
-        <p><a asp-controller="Customer" asp-action="Create">Ajouter un client</a> pour louer ce film.</p>
-    }
-    else if (Model.Movie.IsAvailable)
-    {
-        <form asp-action="Rent" asp-route-id="@Model.Movie.Id" method="post" class="col-md-6 mb-3">
-            <label for="rental-customer" class="form-label">Client</label>
-            <select id="rental-customer" name="customerId" asp-items="Model.Customers" class="form-select mb-2" required>
-                <option value="">Choisir un client</option>
-            </select>
+        <form asp-controller="Rental" asp-action="Louer" asp-route-movieId="@Model.Movie.Id" method="post" class="mb-3">
             <button type="submit" class="btn btn-primary">Louer</button>
         </form>
     }
 
-    <a asp-action="Edit" asp-route-id="@Model.Movie.Id" class="btn btn-outline-primary mb-3">Modifier</a>
-    @if (Model.Movie.IsAvailable)
+    @if (User.IsInRole(AppRoles.Admin))
     {
-        <a asp-action="Delete" asp-route-id="@Model.Movie.Id" class="btn btn-outline-danger mb-3">Supprimer</a>
+        <a asp-action="Edit" asp-route-id="@Model.Movie.Id" class="btn btn-outline-primary mb-3">Modifier</a>
+        @if (Model.Movie.IsAvailable)
+        {
+            <a asp-action="Delete" asp-route-id="@Model.Movie.Id" class="btn btn-outline-danger mb-3">Supprimer</a>
+        }
     }
     <a asp-action="Index">Retour à la liste</a>
 </div>

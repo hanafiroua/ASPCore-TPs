@@ -18,7 +18,7 @@ namespace ASPCoreFirstApp.Migrations.Rental
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("rental")
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -34,6 +34,10 @@ namespace ASPCoreFirstApp.Migrations.Rental
                     b.Property<string>("Email")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("IdentityUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<int>("MembershipTypeId")
                         .HasColumnType("int");
 
@@ -43,6 +47,10 @@ namespace ASPCoreFirstApp.Migrations.Rental
                         .HasColumnType("nvarchar(100)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("IdentityUserId")
+                        .IsUnique()
+                        .HasFilter("[IdentityUserId] IS NOT NULL");
 
                     b.HasIndex("MembershipTypeId");
 

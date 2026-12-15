@@ -17,6 +17,7 @@ public class RentalDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema("rental");
+        modelBuilder.Entity<Customer>().HasIndex(customer => customer.IdentityUserId).IsUnique();
         modelBuilder.Entity<Customer>()
             .HasOne(customer => customer.MembershipType)
             .WithMany()

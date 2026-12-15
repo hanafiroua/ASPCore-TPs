@@ -18,7 +18,10 @@
 
 <h2>Liste des Films</h2>
 
-<p><a asp-action="Create" class="btn btn-primary">Ajouter un film</a></p>
+@if (User.IsInRole(AppRoles.Admin))
+{
+    <p><a asp-action="Create" class="btn btn-primary">Ajouter un film</a></p>
+}
 
 <form asp-action="Index" method="get" class="row g-3 align-items-end mb-3">
     <input type="hidden" name="sortOrder" value="@Model.SortOrder" />
@@ -53,14 +56,17 @@
                 <a asp-action="Index" asp-route-sortOrder="@nextGenreSort" asp-all-route-data="filters">Genre</a>
             </th>
             <th scope="col">Image</th>
-            <th scope="col">Actions</th>
+            @if (User.IsInRole(AppRoles.Admin))
+            {
+                <th scope="col">Actions</th>
+            }
         </tr>
     </thead>
 
     <tbody>
         @if (Model.Movies.Count == 0)
         {
-            <tr><td colspan="5">Aucun film à afficher.</td></tr>
+            <tr><td colspan="@(User.IsInRole(AppRoles.Admin) ? 5 : 4)">Aucun film à afficher.</td></tr>
         }
         @foreach (var film in Model.Movies)
         {
@@ -81,13 +87,16 @@
                         Image
                     </div>
                 </td>
-                <td>
-                    <a asp-action="Edit" asp-route-id="@film.Id">Modifier</a>
-                    @if (film.IsAvailable)
-                    {
-                        <a asp-action="Delete" asp-route-id="@film.Id" class="ms-2">Supprimer</a>
-                    }
-                </td>
+                @if (User.IsInRole(AppRoles.Admin))
+                {
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@film.Id">Modifier</a>
+                        @if (film.IsAvailable)
+                        {
+                            <a asp-action="Delete" asp-route-id="@film.Id" class="ms-2">Supprimer</a>
+                        }
+                    </td>
+                }
             </tr>
         }
     </tbody>

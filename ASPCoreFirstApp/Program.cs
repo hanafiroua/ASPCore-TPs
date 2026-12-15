@@ -2,6 +2,7 @@ using ASPCoreFirstApp.Data;
 using ASPCoreFirstApp.Models;
 using ASPCoreFirstApp.Repositories;
 using ASPCoreFirstApp.Services;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using MongoDB.Driver;
 // avec builder : nous enregistrons les services de notre application.
@@ -14,6 +15,26 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 
 builder.Services.AddDbContext<RentalDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection2")));
+
+builder.Services.AddDbContext<AppIdentityDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("IdentityConnection")));
+
+builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
+    {
+        options.SignIn.RequireConfirmedAccount = false;
+        options.User.RequireUniqueEmail = true;
+    })
+    .AddRoles<IdentityRole>()
+    .AddEntityFrameworkStores<AppIdentityDbContext>();
+builder.Services.Configure<IdentityOptions>(options =>
+{
+    options.Password.RequiredLength = 8;
+    options.Password.RequireDigit = true;
+    options.Password.RequireUppercase = true;
+    options.Password.RequireLowercase = false;
+    options.Password.RequireNonAlphanumeric = false;
+});
+builder.Services.AddRazorPages();
 
 var mongoSettings = builder.Configuration.GetRequiredSection("MongoDb");
 builder.Services.AddSingleton<IMongoCollection<MovieReview>>(_ =>
@@ -36,6 +57,10 @@ builder.Services.AddScoped<IRentalService, RentalService>();
 builder.Services.AddScoped<GenreService>();
 builder.Services.AddScoped<CustomerService>();
 builder.Services.AddScoped<ReviewService>();
+builder.Services.AddScoped<IdentityRegistrationRepository>();
+builder.Services.AddScoped<RegistrationService>();
+builder.Services.AddScoped<UserManagementService>();
+builder.Services.AddScoped<IdentitySeed>();
 
 var app = builder.Build();
 
@@ -49,9 +74,11 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+app.MapRazorPages().WithStaticAssets();
 
 //defaults :Parce que notre URL contient released, alors que le nom de la méthode est ByRelease.
 //Nous devons donc indiquer explicitement à ASP.NET Core le contrôleur et l'action à appeler.
@@ -71,5 +98,10 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
+
+await using (var scope = app.Services.CreateAsyncScope())
+{
+    await scope.ServiceProvider.GetRequiredService<IdentitySeed>().InitializeAsync();
+}
 
 app.Run();

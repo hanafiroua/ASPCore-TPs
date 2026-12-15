@@ -10,26 +10,36 @@ public sealed class RentalService(IMovieRepository movies, IGenericRepository<Re
 {
     public async Task<string?> RentAsync(int movieId, int customerId)
     {
-        int reserved;
         try
         {
             if (!await customers.Query().AnyAsync(customer => customer.Id == customerId))
             {
-                return "Choisis un client existant pour la location.";
+                return "Le profil client est introuvable.";
             }
 
-            reserved = await movies.Query().Where(movie => movie.Id == movieId && movie.IsAvailable)
-                .ExecuteUpdateAsync(setters => setters.SetProperty(movie => movie.IsAvailable, false));
+            var movie = await movies.GetByIdAsync(movieId);
+            if (movie is null)
+            {
+                return "Ce film est introuvable.";
+            }
+
+            if (!movie.IsAvailable)
+            {
+                return "Ce film n’est plus disponible.";
+            }
+
+            movie.IsAvailable = false;
+            await movies.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            logger.LogInformation("Conflit de concurrence lors de la réservation du film {MovieId}.", movieId);
+            return "Le film a été modifié entre-temps. Vérifie sa disponibilité.";
         }
         catch (Exception exception) when (DatabaseFailure.IsDatabaseFailure(exception))
         {
             logger.LogError(exception, "Impossible de vérifier ou de réserver le film {MovieId}.", movieId);
             return "La réservation n’a pas pu être confirmée. Vérifie la disponibilité du film.";
-        }
-
-        if (reserved == 0)
-        {
-            return "Ce film n’est plus disponible.";
         }
 
         var rental = new Rental { MovieId = movieId, CustomerId = customerId, RentedAt = DateTime.UtcNow };
@@ -69,6 +79,19 @@ public sealed class RentalService(IMovieRepository movies, IGenericRepository<Re
 
     public async Task<List<RentalHistoryItemVm>> GetRentalHistoryAsync(int customerId) =>
         await AddMovieNamesAsync(await RentalsForCustomer(customerId).ToListAsync());
+
+    public async Task<RentalHistoryItemVm?> GetRentalDetailsAsync(int id, int customerId)
+    {
+        var rental = await rentals.Query().SingleOrDefaultAsync(row => row.Id == id && row.CustomerId == customerId);
+        if (rental is null)
+        {
+            return null;
+        }
+
+        var name = await movies.Query().Where(movie => movie.Id == rental.MovieId)
+            .Select(movie => movie.Name).SingleOrDefaultAsync();
+        return new RentalHistoryItemVm(rental.Id, name ?? UnknownMovie(rental.MovieId), rental.RentedAt);
+    }
 
     public async Task<List<RentalHistoryItemVm>> GetLastRentalsAsync(int customerId, int n) =>
         n <= 0 ? [] : await AddMovieNamesAsync(await RentalsForCustomer(customerId).Take(n).ToListAsync());
@@ -138,5 +161,7 @@ public sealed class RentalService(IMovieRepository movies, IGenericRepository<Re
     }
 
     private static string DisplayName(Dictionary<int, string> names, int movieId) =>
-        names.GetValueOrDefault(movieId) ?? $"Film #{movieId} (introuvable)";
+        names.GetValueOrDefault(movieId) ?? UnknownMovie(movieId);
+
+    private static string UnknownMovie(int movieId) => $"Film #{movieId} (introuvable)";
 }

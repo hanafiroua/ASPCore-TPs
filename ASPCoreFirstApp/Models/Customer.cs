@@ -16,6 +16,9 @@ public class Customer
     [Display(Name = "E-mail")]
     public string? Email { get; set; }
 
+    [StringLength(450)]
+    public string? IdentityUserId { get; set; }
+
     [Range(1, int.MaxValue, ErrorMessage = "Choisis un type d’abonnement.")]
     [Display(Name = "Type d’abonnement")]
     public int MembershipTypeId { get; set; }

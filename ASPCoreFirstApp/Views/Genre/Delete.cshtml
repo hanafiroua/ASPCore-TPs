@@ -1,0 +1,10 @@
+@model ASPCoreFirstApp.Models.Genre
+@{
+    ViewData["Title"] = "Supprimer un genre";
+}
+
+<h2>Supprimer « @Model.Name » ?</h2>
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Supprimer</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+</form>

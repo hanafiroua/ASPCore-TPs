@@ -6,22 +6,34 @@
 
 <h2>Genres</h2>
 
-<p>
-    <a asp-action="Create" class="btn btn-primary">Ajouter un genre</a>
-</p>
+@if (User.IsInRole(AppRoles.Admin))
+{
+    <p><a asp-action="Create" class="btn btn-primary">Ajouter un genre</a></p>
+}
 <table class="table">
     <thead>
         <tr>
             <th>
                 @Html.DisplayNameFor(model => model.Name)
             </th>
+            @if (User.IsInRole(AppRoles.Admin))
+            {
+                <th scope="col">Actions</th>
+            }
         </tr>
     </thead>
     <tbody>
         @foreach (var item in Model)
         {
             <tr>
-                <td>@Html.DisplayFor(modelItem => item.Name)</td>
+                <td><a asp-controller="Movie" asp-action="Index" asp-route-genreId="@item.Id">@item.Name</a></td>
+                @if (User.IsInRole(AppRoles.Admin))
+                {
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@item.Id">Modifier</a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="ms-2">Supprimer</a>
+                    </td>
+                }
             </tr>
         }
     </tbody>

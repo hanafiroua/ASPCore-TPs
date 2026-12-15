@@ -1,0 +1,9 @@
+@page
+@{
+    ViewData["Title"] = "Accès refusé";
+    Response.StatusCode = 403;
+}
+
+<h1>Accès refusé</h1>
+<p>Cette page est réservée aux utilisateurs autorisés.</p>
+<a asp-area="" asp-controller="Movie" asp-action="Index">Retour au catalogue</a>

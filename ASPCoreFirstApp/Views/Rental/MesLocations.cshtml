@@ -1,0 +1,35 @@
+@model IReadOnlyList<ASPCoreFirstApp.ViewModels.RentalHistoryItemVm>
+@{
+    ViewData["Title"] = "Mes locations";
+}
+
+<h2>Mes locations</h2>
+@if (TempData["RentalSuccess"] is string success)
+{
+    <p class="alert alert-success" role="status">@success</p>
+}
+@if (TempData["RentalError"] is string error)
+{
+    <p class="alert alert-warning" role="alert">@error</p>
+}
+
+@if (Model.Count == 0)
+{
+    <p>Aucune location enregistrée.</p>
+}
+else
+{
+    <table class="table">
+        <thead><tr><th scope="col">Film</th><th scope="col">Date (UTC)</th></tr></thead>
+        <tbody>
+            @foreach (var rental in Model)
+            {
+                <tr>
+                    <td><a asp-action="Details" asp-route-id="@rental.Id">@rental.MovieName</a></td>
+                    <td>@rental.RentedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+<a asp-controller="Movie" asp-action="Index">Retour au catalogue</a>
