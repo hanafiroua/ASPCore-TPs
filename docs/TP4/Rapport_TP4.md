@@ -125,14 +125,14 @@ Un intercepteur a synchronisé les deux demandes après lecture. Résultat mesur
 
 Une IDOR est une référence directe à un objet dont l’accès est insuffisamment contrôlé. Le service filtre par identifiant de location et par client du compte courant.
 
-**Simulation en mémoire.** Les clients fictifs A et B possèdent respectivement les locations 1 et 2.
+**Simulation en mémoire.** Les clients fictifs A et B possèdent respectivement les locations 3 et 2.
 
 | Demande du client | Avant · ID seul | Après · ID et propriétaire |
 | --- | --- | --- |
-| A demande 1 ou B demande 2 | Location demandée | Location demandée |
-| A demande 2 ou B demande 1 | Location demandée | Aucun résultat |
+| A demande 3 ou B demande 2 | Location demandée | Location demandée |
+| A demande 2 ou B demande 3 | Location demandée | Aucun résultat |
 
-**Mesures HTTP sur l’application sécurisée.** Le propriétaire a reçu `200`. L’autre client et l’Admin non propriétaire ont reçu `404`, comme pour un identifiant inexistant. L’anonyme a reçu `302` vers la connexion. Chaque historique contenait la seule location du compte. [Trace 18](captures/18-q11-controle-propriete.txt).
+**Tests HTTP sur l’application sécurisée.** Pour A, la location 3 (The Matrix) répond `200` ([capture 19](https://github.com/hanafiroua/ASPCore-TPs/blob/TP4/docs/TP4/captures/19-q11-client-a-location-3-http-200.png)) et la 2 répond `404` ([capture 21](https://github.com/hanafiroua/ASPCore-TPs/blob/TP4/docs/TP4/captures/21-q11-client-a-location-2-http-404.png)). Pour B, la location 2 (Inception) répond `200` ([capture 20](https://github.com/hanafiroua/ASPCore-TPs/blob/TP4/docs/TP4/captures/20-q11-client-b-location-2-http-200.png)) et la 3 répond `404` ([capture 22](https://github.com/hanafiroua/ASPCore-TPs/blob/TP4/docs/TP4/captures/22-q11-client-b-location-3-http-404.png)). [Trace automatisée 18](captures/18-q11-controle-propriete.txt).
 
 <!-- pagebreak -->
 
