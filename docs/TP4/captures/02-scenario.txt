@@ -1,0 +1,4 @@
+Scénario 02 — Mes locations en anonyme
+Attendu : Redirection vers la connexion.
+Observé : GET /Rental/MesLocations → 302 /Identity/Account/Login?ReturnUrl=%2FRental%2FMesLocations ; page de connexion → 200.
+Statut : réussi

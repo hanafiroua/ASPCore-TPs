@@ -1,0 +1,16 @@
+Détails anonymes 200, historiques client/admin 200/200, POST anonyme 302 /Identity/Account/Login?ReturnUrl=%2FRental%2FLouer%2F1, POST sans jeton 400.
+GET /Movie/Create | anonyme 302 /Identity/Account/Login?ReturnUrl=%2FMovie%2FCreate | client 302 /Identity/Account/AccessDenied?ReturnUrl=%2FMovie%2FCreate | Admin 200.
+GET /Movie/Edit/2 | anonyme 302 /Identity/Account/Login?ReturnUrl=%2FMovie%2FEdit%2F2 | client 302 /Identity/Account/AccessDenied?ReturnUrl=%2FMovie%2FEdit%2F2 | Admin 200.
+GET /Movie/Delete/2 | anonyme 302 /Identity/Account/Login?ReturnUrl=%2FMovie%2FDelete%2F2 | client 302 /Identity/Account/AccessDenied?ReturnUrl=%2FMovie%2FDelete%2F2 | Admin 200.
+GET /Genre/Create | anonyme 302 /Identity/Account/Login?ReturnUrl=%2FGenre%2FCreate | client 302 /Identity/Account/AccessDenied?ReturnUrl=%2FGenre%2FCreate | Admin 200.
+GET /Genre/Edit/846f9bae-1cb1-4271-ec3d-08df5af06ef3 | anonyme 302 /Identity/Account/Login?ReturnUrl=%2FGenre%2FEdit%2F846f9bae-1cb1-4271-ec3d-08df5af06ef3 | client 302 /Identity/Account/AccessDenied?ReturnUrl=%2FGenre%2FEdit%2F846f9bae-1cb1-4271-ec3d-08df5af06ef3 | Admin 200.
+GET /Genre/Delete/846f9bae-1cb1-4271-ec3d-08df5af06ef3 | anonyme 302 /Identity/Account/Login?ReturnUrl=%2FGenre%2FDelete%2F846f9bae-1cb1-4271-ec3d-08df5af06ef3 | client 302 /Identity/Account/AccessDenied?ReturnUrl=%2FGenre%2FDelete%2F846f9bae-1cb1-4271-ec3d-08df5af06ef3 | Admin 200.
+GET /UserManagement | anonyme 302 /Identity/Account/Login?ReturnUrl=%2FUserManagement | client 302 /Identity/Account/AccessDenied?ReturnUrl=%2FUserManagement | Admin 200.
+POST création film | client 302 /Identity/Account/AccessDenied?ReturnUrl=%2FMovie%2FCreate | Admin 302 /Movie/Index ; film disponible = True.
+Film modifié 302, vérifié en base = True ; suppression 302.
+Modification genre 302 ; suppression genre vide 302 ; genre avec films 409.
+Q11 | propriétaire 200, autre client 404, détail inexistant 404, historique autre client vide.
+TP1 route de sortie 200 ; TP2 projection clients 200 ; TP3 POST avis 302 /Movie/Details/1, note, commentaire et tags relus via MongoDB.
+POST Logout 302 / ; Mes locations après déconnexion 302 /Identity/Account/Login?ReturnUrl=%2FRental%2FMesLocations.
+Politique de mot de passe | chaîne de neuf minuscules : formulaire 200, compte absent = True.
+Q7 | ordre inversé : Login 302, catalogue avec menu connecté 200, Mes locations 302 /Identity/Account/Login?ReturnUrl=%2FRental%2FMesLocations ; ordre normal : Mes locations avec le même compte 200.

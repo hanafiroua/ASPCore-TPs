@@ -1,0 +1,4 @@
+Q10 | 2 écritures synchronisées après lecture ; 1 DbUpdateConcurrencyException ; 1 succès, 1 location en base, IsAvailable=False.
+Q10 | panne injectée à l’insertion Rental ; message « La location n’a pas été enregistrée. Le film est de nouveau disponible. » ; 0 location(s) ; IsAvailable=True.
+Q8 | panne à l’écriture Customer : Identity=False, Customer=False, inscription réussie=False.
+Q8 | panne à l’attribution du rôle après création Customer : Identity=False, Customer=False, inscription réussie=False.

@@ -1,0 +1,14 @@
+TP1 à TP3 réussi | 5 films et 5 clients initiaux
+01 réussi | TP4 Aventure → TP4 Atlas, TP4 Boréal, TP4 Cité ; genre vide → 0
+02 réussi | TP4 Atlas → TP4 Aventure puis TP4 Comédie ; Atlas précède Boréal
+03 réussi | TP4 Comédie → 1 film, genre chargé ; Guid vide → 0
+04 réussi | Page 2/1 → TP4 Boréal ; page 3 → 0 ; ToList précoce → 2 lignes
+05 réussi | 9 DTO ; TP4 Cité / TP4 Aventure / indisponible
+06 réussi | TP4 Aventure = 3 ; TP4 Vide = 0
+07 réussi | « aTLaS » + TP4 Comédie + disponible → TP4 Atlas ; Cité disponible → 0
+08 réussi | TP4 Vide → vrai ; TP4 Aventure et genre inconnu → faux
+09 réussi | Client 1, n=1 → 2026-12-02 10:00 UTC, Film #2147483647 (introuvable) ; n=0 → 0
+10 réussi | Top 1 → TP4 Cité (2) ; top 0 → 0
+11 réussi | 8 films jamais loués, dont TP4 Atlas ; TP4 Cité absent
+12 réussi | 3 locations / 5 clients, zéros compris → 0,6
+Q4 réussi | Client 1 → 2 locations, 2 commandes SQL ; client 3 → 1 commande, 0 ligne

@@ -1,0 +1,4 @@
+Scénario 04 — Louer Inception
+Attendu : Une location est créée et le film devient indisponible.
+Observé : POST /Rental/Louer/1 → 302 /Rental/MesLocations ; historique → 200 ; confirmation = True ; IsAvailable = False ; location = 1.
+Statut : réussi

@@ -1,0 +1,4 @@
+Scénario 08 — Admin ouvre les utilisateurs
+Attendu : E-mails et villes affichés.
+Observé : GET /UserManagement → 200 ; adresse client = True ; Tunis = True.
+Statut : réussi

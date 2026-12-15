@@ -1,0 +1,36 @@
+Base SQL Server : ASPCoreTP4_578c32f659e141d1b06758753d0463f3_Identity
+
+SELECT name FROM sys.tables WHERE name LIKE 'AspNet%' ORDER BY name;
+AspNetRoleClaims
+AspNetRoles
+AspNetUserClaims
+AspNetUserLogins
+AspNetUserRoles
+AspNetUsers
+AspNetUserTokens
+
+SELECT c.name, TYPE_NAME(c.user_type_id) AS data_type, c.max_length, c.is_nullable
+FROM sys.columns AS c
+WHERE c.object_id = OBJECT_ID(N'dbo.AspNetUsers') AND c.name IN ('City', 'CustomerId')
+ORDER BY c.name;
+Nom | type | longueur en octets | nullable
+City | nvarchar | 200 | False
+CustomerId | int | 4 | True
+
+Migrations Catalogue
+20261122171658_InitialCreate
+20261122171945_SeedGenres
+20261123184840_ImportTp1Movies
+20261123185126_AddGenreToMovie
+20261123185757_AddMovieAvailability
+20261130093024_CatalogV2
+20261130093414_SeedCatalog
+20261215210336_AddMovieRowVersion
+
+Migrations Locations
+20261123185802_InitialRentalCreate
+20261130093418_SeedRental
+20261215210330_LinkIdentityCustomers
+
+Migrations Identity
+20261215210325_InitialIdentity

@@ -1,0 +1,4 @@
+Scénario 06 — Client sur la création d’un genre
+Attendu : Accès refusé.
+Observé : GET /Genre/Create → 302 /Identity/Account/AccessDenied?ReturnUrl=%2FGenre%2FCreate ; page Accès refusé → 403.
+Statut : réussi

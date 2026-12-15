@@ -1,0 +1,4 @@
+Scénario 03 — Inscription avec une ville
+Attendu : Compte Identity et profil Customer créés.
+Observé : POST Register → 302 / ; City = Tunis ; CustomerId = 1004 ; rôle = Customer.
+Statut : réussi

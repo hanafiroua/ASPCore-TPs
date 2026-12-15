@@ -1,0 +1,4 @@
+Scénario 07 — Admin crée un genre
+Attendu : Le genre est ajouté et affiché.
+Observé : Connexion admin → 302 ; GET création → 200 ; POST création → 302 /Genre ; liste → 200 ; genre TP4 Genre HTTP présent en base = True.
+Statut : réussi

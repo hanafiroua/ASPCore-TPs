@@ -1,0 +1,4 @@
+Scénario 05 — Relouer Inception
+Attendu : Message métier, une seule location en base.
+Observé : Second POST → 302 /Rental/MesLocations ; historique → 200 ; message de refus = True ; COUNT = 1.
+Statut : réussi

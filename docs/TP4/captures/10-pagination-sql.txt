@@ -1,0 +1,21 @@
+Pagination côté SQL Server (ToQueryString)
+DECLARE @genreId_Value uniqueIdentifier = '1baa2e5d-827b-4931-69cb-08df5af067ce';
+DECLARE @p int = 1;
+
+SELECT [m].[Id], [m].[GenreId], [m].[IsAvailable], [m].[Name], [m].[RowVersion], [g].[Id], [g].[LegacyId], [g].[Name]
+FROM [Movies] AS [m]
+INNER JOIN [Genres] AS [g] ON [m].[GenreId] = [g].[Id]
+WHERE [m].[GenreId] = @genreId_Value AND [m].[IsAvailable] = CAST(1 AS bit)
+ORDER BY [m].[Name], [g].[Name], [m].[Id]
+OFFSET @p ROWS FETCH NEXT @p ROWS ONLY
+
+ToList() avant Skip/Take (ToQueryString avant matérialisation)
+DECLARE @genreId_Value uniqueIdentifier = '1baa2e5d-827b-4931-69cb-08df5af067ce';
+
+SELECT [m].[Id], [m].[GenreId], [m].[IsAvailable], [m].[Name], [m].[RowVersion], [g].[Id], [g].[LegacyId], [g].[Name]
+FROM [Movies] AS [m]
+INNER JOIN [Genres] AS [g] ON [m].[GenreId] = [g].[Id]
+WHERE [m].[GenreId] = @genreId_Value AND [m].[IsAvailable] = CAST(1 AS bit)
+ORDER BY [m].[Name], [g].[Name], [m].[Id]
+
+Lignes ramenées : 1 paginée côté SQL, 2 avant pagination mémoire.

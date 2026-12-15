@@ -23,6 +23,19 @@ internal sealed class ValidationDatabases
     public RentalDbContext Rental(params IInterceptor[] interceptors) => new(
         new DbContextOptionsBuilder<RentalDbContext>().UseSqlServer(Connection("Rental"))
             .AddInterceptors(interceptors).Options);
+
+    public AppIdentityDbContext Identity() => new(new DbContextOptionsBuilder<AppIdentityDbContext>()
+        .UseSqlServer(Connection("Identity")).Options);
+
+    public async Task MigrateAsync()
+    {
+        await using var catalog = Catalog();
+        await using var rentals = Rental();
+        await using var identity = Identity();
+        await catalog.Database.MigrateAsync();
+        await rentals.Database.MigrateAsync();
+        await identity.Database.MigrateAsync();
+    }
 }
 
 internal sealed class SqlReaderCounter : DbCommandInterceptor

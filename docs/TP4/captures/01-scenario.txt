@@ -1,0 +1,4 @@
+Scénario 01 — Catalogue anonyme
+Attendu : Liste affichée sans le lien Mes locations.
+Observé : GET /Movie → 200 ; Inception = True ; lien Mes locations = False.
+Statut : réussi

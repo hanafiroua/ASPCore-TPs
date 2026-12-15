@@ -1,0 +1,3 @@
+Q1 InvalidOperationException: Unable to resolve service for type 'Microsoft.EntityFrameworkCore.DbContext' while attempting to activate 'LinqValidation+DbContextProbe'.
+Q5 InvalidOperationException: Cannot consume scoped service 'Microsoft.EntityFrameworkCore.DbContextOptions`1[ASPCoreFirstApp.Data.ApplicationDbContext]' from singleton 'ASPCoreFirstApp.Services.IMovieService'.
+Après correction : même portée = True, portées distinctes = True.
