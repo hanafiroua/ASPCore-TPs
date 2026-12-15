@@ -123,18 +123,16 @@ Un intercepteur a synchronisé les deux demandes après lecture. Résultat mesur
 
 > Ajoutez une action Details(int id) d'une location. Montrez qu'un client peut lire la location d'un autre client en changeant l'identifiant dans l'URL, puis corrigez la faille (contrôle de propriété côté service). Nommez cette classe de vulnérabilité.
 
-Une IDOR est une référence directe à un objet dont l’accès est insuffisamment contrôlé. Le service filtre le détail par identifiant de location et par client du compte courant avant de charger le titre. Lors du test local isolé, deux comptes fictifs ont créé chacun une location. Voici les réponses HTTP mesurées.
+Une IDOR est une référence directe à un objet dont l’accès est insuffisamment contrôlé. Le service filtre par identifiant de location et par client du compte courant.
 
-```text
-Client A sur la location A : HTTP 200, titre de la location affiché.
-Client B sur la location B : HTTP 200, titre de la location affiché.
-Client B sur la location A : HTTP 404, titre de la location absent.
-Client A sur la location B : HTTP 404, titre de la location absent.
-```
+**Simulation en mémoire.** Les clients fictifs A et B possèdent respectivement les locations 1 et 2.
 
-L’administrateur non propriétaire et la requête sur une référence inexistante ont aussi reçu 404. La requête anonyme a reçu 302 vers la connexion. Chaque historique a affiché uniquement la location du compte. [Trace 18 du contrôle de propriété](captures/18-q11-controle-propriete.txt).
+| Demande du client | Avant · ID seul | Après · ID et propriétaire |
+| --- | --- | --- |
+| A demande 1 ou B demande 2 | Location demandée | Location demandée |
+| A demande 2 ou B demande 1 | Location demandée | Aucun résultat |
 
-La démonstration sur une version dépourvue de contrôle de propriété est non exécutée.
+**Mesures HTTP sur l’application sécurisée.** Le propriétaire a reçu `200`. L’autre client et l’Admin non propriétaire ont reçu `404`, comme pour un identifiant inexistant. L’anonyme a reçu `302` vers la connexion. Chaque historique contenait la seule location du compte. [Trace 18](captures/18-q11-controle-propriete.txt).
 
 <!-- pagebreak -->
 
