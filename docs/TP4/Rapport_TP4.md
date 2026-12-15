@@ -3,8 +3,8 @@
 | Informations | Remise |
 | --- | --- |
 | Module | Frameworks de développement |
-| Nom et prénom | À compléter |
-| Année universitaire | À compléter |
+| Nom et prénom | Roua Hanafi |
+| Année universitaire | 2026/2027 |
 | Projet | ASPCoreFirstApp |
 | Dépôt GitHub | [hanafiroua/ASPCore-TPs](https://github.com/hanafiroua/ASPCore-TPs/tree/TP4) |
 | Branche | TP4 |
@@ -123,7 +123,18 @@ Un intercepteur a synchronisé les deux demandes après lecture. Résultat mesur
 
 > Ajoutez une action Details(int id) d'une location. Montrez qu'un client peut lire la location d'un autre client en changeant l'identifiant dans l'URL, puis corrigez la faille (contrôle de propriété côté service). Nommez cette classe de vulnérabilité.
 
-La faille s’appelle IDOR, une référence directe à un objet dont l’accès est insuffisamment contrôlé. L’authentification établit l’identité de la personne. Le service filtre le détail sur l’identifiant de la location et sur le client du compte courant avant de charger le titre. Le test de la version protégée a renvoyé 200 au propriétaire et 404 à un autre client. Il a aussi renvoyé 404 pour un identifiant inexistant. La démonstration sur une version dépourvue de contrôle de propriété est non exécutée (trace 12).
+Une IDOR est une référence directe à un objet dont l’accès est insuffisamment contrôlé. Le service filtre le détail par identifiant de location et par client du compte courant avant de charger le titre. Lors du test local isolé, deux comptes fictifs ont créé chacun une location. Voici les réponses HTTP mesurées.
+
+```text
+Client A sur la location A : HTTP 200, titre de la location affiché.
+Client B sur la location B : HTTP 200, titre de la location affiché.
+Client B sur la location A : HTTP 404, titre de la location absent.
+Client A sur la location B : HTTP 404, titre de la location absent.
+```
+
+L’administrateur non propriétaire et la requête sur une référence inexistante ont aussi reçu 404. La requête anonyme a reçu 302 vers la connexion. Chaque historique a affiché uniquement la location du compte. [Trace 18 du contrôle de propriété](captures/18-q11-controle-propriete.txt).
+
+La démonstration sur une version dépourvue de contrôle de propriété est non exécutée.
 
 <!-- pagebreak -->
 

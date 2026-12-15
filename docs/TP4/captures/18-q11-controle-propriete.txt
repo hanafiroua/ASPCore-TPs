@@ -1,0 +1,15 @@
+Q11 — Test du contrôle de propriété sur l’application sécurisée
+Instance HTTP locale : http://127.0.0.1:53077/
+Base de locations isolée : ASPCoreTP4_1bbc96bafceb4c0fae0d4ca8b86347f4_Rental
+Données de test : location A (1, client 1004) et location B (2, client 1005).
+
+Client A sur la location A : HTTP 200, titre de la location affiché.
+Client B sur la location B : HTTP 200, titre de la location affiché.
+Client B sur la location A : HTTP 404, titre de la location absent.
+Client A sur la location B : HTTP 404, titre de la location absent.
+Admin non propriétaire sur la location A : HTTP 404, titre de la location absent.
+Client B sur une référence inexistante : HTTP 404, titre de la location absent.
+Visiteur anonyme sur la location A : HTTP 302, titre de la location absent.
+Redirection anonyme : /Identity/Account/Login?ReturnUrl=%2FRental%2FDetails%2F1
+Historiques A et B : HTTP 200 et 200, chaque compte voit uniquement sa location.
+Statut : réussi.
