@@ -1,4 +1,4 @@
-Base SQL Server : ASPCoreTP4_578c32f659e141d1b06758753d0463f3_Identity
+Base SQL Server : ASPCoreTP4_bfe3621a69a14585850715af07d2c022_Identity
 
 SELECT name FROM sys.tables WHERE name LIKE 'AspNet%' ORDER BY name;
 AspNetRoleClaims

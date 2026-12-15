@@ -1,0 +1,1 @@
+Q7 | ordre inversé : Login 302, catalogue avec menu connecté 200, Mes locations 302 /Identity/Account/Login?ReturnUrl=%2FRental%2FMesLocations ; ordre normal : Mes locations avec le même compte 200.

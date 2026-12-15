@@ -63,7 +63,7 @@ Les contrôleurs traitent le routage, la validation MVC et les réponses HTTP. L
 
 > Où appeler SaveChangesAsync() dans le repository, dans le service, ou dans une classe dédiée (Unit of Work) ?
 
-Le service décide quand valider l’opération. Il appelle `SaveChangesAsync()` sur le repository, qui délègue à son contexte. `AddAsync`, `Update` et `Remove` préparent les écritures. L’appel explicite permet de grouper les changements d’un contexte. Les opérations qui traversent des bases valident leurs écritures dans un ordre défini et prévoient une compensation.
+Le service appelle `SaveChangesAsync()` via le repository lorsque l’opération est complète. `AddAsync`, `Update` et `Remove` préparent les écritures. Une sauvegarde à chaque méthode validerait les changements séparément. Le `DbContext` remplit déjà le rôle d’unité de travail pour chaque base. Les opérations entre bases utilisent une compensation.
 
 <!-- pagebreak -->
 
@@ -95,7 +95,7 @@ Dans le catalogue, les comptes partageraient les migrations des films. Dans `Ren
 
 > que se passe-t-il si vous inversez ces deux appels ? Testez et décrivez le comportement observé.
 
-Dans la compilation d’essai, la connexion a renvoyé 302 et le catalogue public a affiché le menu connecté. Sur `/Rental/MesLocations`, l’autorisation a statué avant le chargement de l’identité du cookie et a redirigé le client connecté vers Login. Le même compte a obtenu 200 avec `UseAuthentication()` avant `UseAuthorization()`, l’ordre conservé dans l’application (trace 12).
+Dans la compilation d’essai, la connexion a renvoyé 302 et le catalogue public a affiché le menu connecté. Sur `/Rental/MesLocations`, l’autorisation a statué avant le chargement de l’identité du cookie et a redirigé le client connecté vers Login. Le même compte a obtenu 200 avec `UseAuthentication()` avant `UseAuthorization()`, l’ordre conservé dans l’application. [Trace 17 de l’essai instrumenté](captures/17-ordre-middlewares-q7.txt).
 
 <!-- pagebreak -->
 
@@ -151,7 +151,7 @@ Toutes les requêtes utilisent la syntaxe méthode. Les exemples proviennent du 
 **Version différée avec pagination SQL**
 
 ```sql
-DECLARE @genreId_Value uniqueIdentifier = '1baa2e5d-827b-4931-69cb-08df5af067ce';
+DECLARE @genreId_Value uniqueIdentifier = '2b81e412-88ff-47bc-295f-08df5afa5343';
 DECLARE @p int = 1;
 
 SELECT [m].[Id], [m].[GenreId], [m].[IsAvailable], [m].[Name], [m].[RowVersion], [g].[Id], [g].[LegacyId], [g].[Name]
@@ -165,7 +165,7 @@ OFFSET @p ROWS FETCH NEXT @p ROWS ONLY
 **Version expérimentale avec ToList() avant la pagination**
 
 ```sql
-DECLARE @genreId_Value uniqueIdentifier = '1baa2e5d-827b-4931-69cb-08df5af067ce';
+DECLARE @genreId_Value uniqueIdentifier = '2b81e412-88ff-47bc-295f-08df5afa5343';
 
 SELECT [m].[Id], [m].[GenreId], [m].[IsAvailable], [m].[Name], [m].[RowVersion], [g].[Id], [g].[LegacyId], [g].[Name]
 FROM [Movies] AS [m]
@@ -200,7 +200,7 @@ Les mêmes clés sont disponibles via `SeedAdmin__Email` et `SeedAdmin__Password
 
 ## 6. Validation des huit scénarios
 
-Les traces numérotées proviennent de requêtes HTTP exécutées sur l’application locale, complétées par des lectures en base. Elles se trouvent dans `docs/TP4/captures/`. Les comptes et films ajoutés pour les tests sont fictifs.
+Les traces 01 à 14 proviennent de la relance locale après le démarrage du service MongoDB sous Windows. Chaque scénario a sa propre trace HTTP, complétée par des lectures en base lorsque nécessaire. Un contrôle indépendant a terminé avec le code de sortie 0 et a rejoué l’essai Q7.
 
 | N° | Action de test | Attendu | Observé et preuve | Statut |
 | --- | --- | --- | --- | --- |
@@ -213,7 +213,7 @@ Les traces numérotées proviennent de requêtes HTTP exécutées sur l’applic
 | 7 | Se connecter comme Admin, ajouter TP4 Genre HTTP | Genre enregistré | Formulaire 200, POST 302 vers la liste 200 et genre confirmé en base. [Trace 07](captures/07-scenario.txt). | Réussi |
 | 8 | Ouvrir `/UserManagement` comme Admin | E-mails et villes affichés | 200, adresse du client et Tunis visibles. [Trace 08](captures/08-scenario.txt). | Réussi |
 
-Les régressions contrôlées couvrent le routage du TP1, la projection des clients du TP2 et l’ajout puis la relecture d’un avis dans MongoDB pour le TP3. Les vérifications complémentaires ont confirmé la protection antiforgery (400 sans jeton), les droits sur la gestion du catalogue, la déconnexion et le contrôle de propriété. Les traces 12 à 14 couvrent aussi l’inversion des middlewares, la concurrence, la compensation et les migrations.
+La relance a confirmé le routage du TP1 et la projection des clients du TP2. Pour le TP3, le POST de l’avis a renvoyé 302 et la fiche a relu la note, le commentaire et les tags depuis MongoDB. La trace 12 couvre aussi le contrôle de propriété (Q11). La trace 13 confirme les compensations d’inscription (Q8) et une seule location pour deux réservations concurrentes (Q10). La trace 14 relève les migrations appliquées.
 
 ```powershell
 dotnet build ASPCoreFirstApp.slnx
@@ -226,7 +226,7 @@ Le projet de validation lance une instance HTTP locale et migre des bases LocalD
 
 ### Démarrage sur une machine de développement
 
-Les chaînes de connexion par défaut ciblent SQL Server LocalDB avec l’authentification Windows. Les commandes ci-dessous appliquent les trois migrations avant le démarrage. L’outil `dotnet-ef` doit être en version 10.0.16. Démarrer MongoDB sur le port 27017 pour les avis du TP3.
+Le [README](../../README.md) détaille l’installation de LocalDB, de MongoDB et de `dotnet-ef` 10.0.16. Appliquer les migrations dans le terminal du compte Windows qui lancera l’application.
 
 ```powershell
 $p = '.\ASPCoreFirstApp\ASPCoreFirstApp.csproj'
@@ -240,6 +240,9 @@ dotnet run --project $p --launch-profile https
 
 | Problème observé | Cause et correction | Résultat |
 | --- | --- | --- |
+| Commande `dotnet ef` indisponible | L’outil CLI manquait. Installation de `dotnet-ef` et alignement sur la version 10.0.16. | L’outil est reconnu et les migrations des trois contextes aboutissent. |
+| Mot de passe administrateur refusé | La valeur saisie ne comportait pas de majuscule. Le choix d’un secret conforme à la politique Identity a résolu le refus. | L’amorçage de l’Admin de test et les scénarios 7 et 8 réussissent lors de la relance. |
+| Échec du test d’avis du TP3 | Le serveur MongoDB local était indisponible. Installation de MongoDB Community Server via WinGet, puis démarrage du service `MongoDB` avec les droits administrateur. | La relance crée et relit l’avis sur le port 27017. La résolution a porté sur le service Windows. |
 | NuGet a signalé Identity 10.0.15 | Identity et les paquets EF Core ont été alignés sur 10.0.16. Le package de génération a été retiré après scaffolding. | Solution compilée sans avertissement. Exécution sur ASP.NET Core Runtime 10.0.16. |
 | Le générateur a rejeté `--userClass` | Cette option entre en conflit avec un contexte Identity existant. Le contexte a été indiqué seul. | Register, Login et Logout ont été générées avec ApplicationUser. |
 | La migration Identity échouait dans le projet de validation | Les longueurs des clés de fournisseurs étaient fournies par l’hôte Identity et différaient lors de la construction directe du contexte. Les valeurs de 128 ont été fixées dans le modèle. | La création des sept tables réussit depuis l’hôte et dans la validation autonome. |
