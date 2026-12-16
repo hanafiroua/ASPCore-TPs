@@ -5,9 +5,7 @@
 | Module | Frameworks de développement |
 | Nom et prénom | Roua Hanafi |
 | Année universitaire | 2026/2027 |
-| Projet | ASPCoreFirstApp |
-| Dépôt GitHub | [hanafiroua/ASPCore-TPs](https://github.com/hanafiroua/ASPCore-TPs/tree/TP4) |
-| Branche | TP4 |
+
 
 ## Sommaire
 
@@ -20,7 +18,7 @@
 | 6 | 5. Configuration Identity |
 | 7 | 6. Validation des huit scénarios |
 | 8 | 7. Ce qui n'a pas marché et comment je l'ai résolu |
-| 8 | 8. Conclusion |
+
 
 <!-- pagebreak -->
 
@@ -256,8 +254,4 @@ dotnet run --project $p --launch-profile https
 | Le générateur a rejeté `--userClass` | Cette option entre en conflit avec un contexte Identity existant. Le contexte a été indiqué seul. | Register, Login et Logout ont été générées avec ApplicationUser. |
 | La migration Identity échouait dans le projet de validation | Les longueurs des clés de fournisseurs étaient fournies par l’hôte Identity et différaient lors de la construction directe du contexte. Les valeurs de 128 ont été fixées dans le modèle. | La création des sept tables réussit depuis l’hôte et dans la validation autonome. |
 
-## 8. Conclusion
 
-Le TP4 conserve les migrations et les fonctions des TP précédents. Le catalogue s’appuie sur des services LINQ et une séparation des stockages. La location relie un compte à son profil, protège la disponibilité lors d’écritures concurrentes et vérifie l’appartenance des détails. Les douze requêtes LINQ et les huit scénarios ont été validés. Les preuves permettent de comparer le SQL et de vérifier les comportements d’Identity sur des données locales.
-
-Le rapport s’appuie sur l’énoncé « TP4 Layered Architecture LINQ & Identity », sur SQL Server LocalDB et sur les traces du dossier `captures/`. [Avis Microsoft sur la version Identity corrigée](https://github.com/advisories/GHSA-47j5-f64q-w7xc).
