@@ -6,7 +6,6 @@
 | Nom et prénom | Roua Hanafi |
 | Année universitaire | 2026/2027 |
 
-
 ## Sommaire
 
 | Page | Section |
